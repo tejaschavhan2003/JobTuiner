@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jobtuiner"
+version = "0.2.0"
+description = "Local, CLI-first job application pipeline: fetch public job APIs, filter, score, tailor, track."
+requires-python = ">=3.12"
+dependencies = [
+  "requests>=2.31",
+  "beautifulsoup4>=4.12",
+  "PyYAML>=6.0",
+  "numpy>=1.26",
+  "scikit-learn>=1.4",
+  "model2vec>=0.13",
+  "rendercv[full]>=2.8",
+  "pypdf>=4.0",
+  "questionary>=2.0",
+  "tomli-w>=1.0",
+]
+
+[project.scripts]
+jt = "jobtuiner.cli:main"
+
+[tool.setuptools]
+packages = ["jobtuiner", "jobtuiner.sources"]

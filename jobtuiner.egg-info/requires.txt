@@ -1,0 +1,10 @@
+requests>=2.31
+beautifulsoup4>=4.12
+PyYAML>=6.0
+numpy>=1.26
+scikit-learn>=1.4
+model2vec>=0.13
+rendercv[full]>=2.8
+pypdf>=4.0
+questionary>=2.0
+tomli-w>=1.0

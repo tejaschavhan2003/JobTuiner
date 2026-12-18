@@ -1,0 +1,220 @@
+# JobTuiner configuration. Edit and re-run `jt refilter` after changing filters.
+# All paths are relative to this file's folder.
+
+[general]
+timezone = "Asia/Kolkata"
+max_age_days = 45
+daily_application_target = 3
+user_agent = "JobTuiner/0.2 (personal job search; contact: ctejas44@gmail.com)"
+
+[paths]
+db = "jobtuiner.db"
+resume_dir = "resume"
+out_dir = "out"
+
+[filters]
+# Title families the user is eligible for (from resume: SWE, DevOps, Linux admin).
+role_families = ["swe", "devops", "linux"]
+# Onsite / hybrid allowed only in these cities; everywhere else must be remote.
+onsite_cities = [
+  "mumbai", "navi mumbai", "navi-mumbai", "thane", "nagpur",
+  "pune", "pimpri", "chinchwad", "pimpri-chinchwad",
+]
+# Annual INR. Jobs with a known salary whose top-of-range is below this are rejected.
+# Jobs without salary info are kept and flagged as unknown.
+salary_floor_inr = 800000
+# Titles containing these words are rejected (too senior for ~1 YoE, or wrong function).
+title_exclude = [
+  "senior", "sr", "sr.", "staff", "principal", "lead", "head", "director", "manager",
+  "architect", "vp", "vice president", "chief", "intern", "internship", "trainee", "apprentice",
+  "sales", "marketing", "recruiter", "recruiting", "talent", "designer", "product manager",
+  "project manager", "program manager", "business analyst", "data scientist", "data analyst",
+  "data engineer", "machine learning", "ml engineer", "ai engineer", "ai researcher",
+  "computer vision", "nlp", "mobile", "ios", "android", "flutter", "embedded", "firmware",
+  "hardware", "electrical", "mechanical", "civil", "chemical", "qa", "quality assurance",
+  "sdet", "test engineer", "support engineer", "technical support", "customer support",
+  "it support", "help desk", "service desk", "presales", "pre-sales", "solutions engineer",
+  "solution architect", "technical writer", "accountant", "finance", "human resources",
+  "legal", "compliance", "business development", "account executive", "customer success",
+  "instructor", "trainer", "teacher", "consultant", "analyst",
+]
+# A remote job whose location/restriction mentions these geos is rejected...
+remote_restrict_geo = [
+  "united states", "usa", "u.s.", "u.s", "us", "us only", "us-only", "us remote", "remote - us",
+  "remote, us", "remote us", "remote - usa", "remote usa", "canada", "mexico", "brazil", "latam",
+  "latin america", "south america", "united kingdom", "uk", "england", "scotland", "wales",
+  "europe", "emea", "eu only", "eu remote", "remote - eu", "remote eu", "germany", "france",
+  "spain", "portugal", "netherlands", "poland", "sweden", "ireland", "switzerland", "italy",
+  "australia", "new zealand", "singapore", "japan", "korea", "china", "taiwan", "hong kong",
+  "philippines", "indonesia", "vietnam", "malaysia", "thailand", "middle east", "uae", "dubai",
+  "saudi", "israel", "turkey", "south africa", "nigeria", "kenya", "americas", "north america",
+  "amer", "central europe", "nordics", "benelux", "dach", "us - remote",
+  "colombia", "argentina", "chile", "peru", "costa rica", "poland", "czech", "austria",
+  "belgium", "denmark", "norway", "finland", "hungary", "romania", "ukraine", "greece",
+  "estonia", "latvia", "lithuania", "slovakia", "slovenia", "bulgaria", "serbia", "croatia",
+  "pakistan", "bangladesh", "sri lanka", "egypt", "morocco", "ghana", "oceania",
+]
+# ...unless the same location text explicitly includes one of these (India-friendly) geos.
+remote_allow_geo = ["india", "asia", "apac", "worldwide", "anywhere", "global", "international"]
+
+[scoring]
+embedding_model = "minishlab/potion-base-8M"
+embedding_weight = 0.45
+keyword_weight = 0.45
+title_weight = 0.10
+# Cosine similarity is mapped linearly from [cos_floor, cos_ceil] to [0, 100].
+cos_floor = 0.16
+cos_ceil = 0.55
+default_min_score = 0
+
+[llm]
+enabled = true
+provider = "ollama"
+host = "http://localhost:11434"
+# Installed on this machine: qwen2.5vl:7b (text + vision); 3b also available.
+model = "qwen2.5vl:7b"
+timeout_seconds = 300
+temperature = 0.2
+num_ctx = 4096
+# Max experience bullets sent for LLM rewording (summary is always LLM-drafted when enabled).
+max_rewrites = 4
+rewrite_projects = false
+
+[resume]
+theme = "engineeringresumes"
+max_pages = 1
+max_experience_bullets = 4
+max_project_bullets = 2
+min_project_bullets = 1
+max_projects = 3
+include_school_education = false
+
+[fx]
+# Approximate INR conversion rates used only for the 8 LPA salary floor check.
+USD_INR = 83.0
+EUR_INR = 90.0
+GBP_INR = 105.0
+AUD_INR = 55.0
+CAD_INR = 60.0
+SGD_INR = 62.0
+
+# ---------------------------------------------------------------------------
+# Sources. All public, unauthenticated endpoints. No LinkedIn/Indeed/Glassdoor.
+# ---------------------------------------------------------------------------
+
+[sources.greenhouse]
+enabled = true
+
+[sources.greenhouse.boards]
+"GitLab" = "gitlab"
+"Affirm" = "affirm"
+"Coinbase" = "coinbase"
+"Stripe" = "stripe"
+"Grafana Labs" = "grafanalabs"
+"Databricks" = "databricks"
+"Reddit" = "reddit"
+"Zscaler" = "zscaler"
+"Twilio" = "twilio"
+"Instacart" = "instacart"
+"Okta" = "okta"
+"Datadog" = "datadog"
+"Dropbox" = "dropbox"
+"Pinterest" = "pinterest"
+"Rubrik" = "rubrik"
+"Sigmoid" = "sigmoid"
+"HackerRank" = "hackerrank"
+"Airbnb" = "airbnb"
+"Netradyne" = "netradyne"
+"Gusto" = "gusto"
+"Sumo Logic" = "sumologic"
+"Elastic" = "elastic"
+"Groww" = "groww"
+"Druva" = "druva"
+"MongoDB" = "mongodb"
+"Airtable" = "airtable"
+"Turing" = "turing"
+"Discord" = "discord"
+"InMobi" = "inmobi"
+"Cloudflare" = "cloudflare"
+"Figma" = "figma"
+"Chime" = "chime"
+"Observe.AI" = "observeai"
+"Robinhood" = "robinhood"
+"Lyft" = "lyft"
+"Ramp" = "ramp"
+"Brex" = "brex"
+"Payoneer" = "payoneer"
+"PubMatic" = "pubmatic"
+
+[sources.lever]
+enabled = true
+
+[sources.lever.boards]
+"Mindtickle" = "mindtickle"
+"Zeta" = "zeta"
+"Meesho" = "meesho"
+"CRED" = "cred"
+"FamPay" = "fampay"
+
+[sources.ashby]
+enabled = true
+
+[sources.ashby.boards]
+"OpenAI" = "openai"
+"Ramp" = "ramp"
+"Cohere" = "cohere"
+"Notion" = "notion"
+"Fireworks AI" = "fireworks"
+"Supabase" = "supabase"
+"ElevenLabs" = "elevenlabs"
+"n8n" = "n8n"
+"Perplexity" = "perplexity"
+"ClickUp" = "clickup"
+"Render" = "render"
+"Sentry" = "sentry"
+"LangChain" = "langchain"
+"Replit" = "replit"
+"Deepgram" = "deepgram"
+"Linear" = "linear"
+"LiveKit" = "livekit"
+"Synthesia" = "synthesia"
+"Plane" = "plane"
+"Braintrust" = "braintrust"
+"PostHog" = "posthog"
+"Lovable" = "lovable"
+"Railway" = "railway"
+"Resend" = "resend"
+"E2B" = "e2b"
+"LlamaIndex" = "llamaindex"
+"Zapier" = "zapier"
+"Clerk" = "clerk"
+"Zilliz" = "zilliz"
+"Neon" = "neon"
+"Warp" = "warp"
+"Modal" = "modal"
+"Weaviate" = "weaviate"
+"Suno" = "suno"
+"Atlan" = "atlan"
+"Pleo" = "pleo"
+
+[sources.remotive]
+enabled = true
+url = "https://remotive.com/api/remote-jobs"
+
+[sources.remoteok]
+enabled = true
+url = "https://remoteok.com/api"
+
+[sources.arbeitnow]
+enabled = true
+url = "https://www.arbeitnow.com/api/job-board-api"
+
+[sources.himalayas]
+enabled = true
+# The API returns 20 jobs per page; we walk up to `pages` pages (5 = 100 latest jobs).
+url = "https://himalayas.app/jobs/api?limit=100"
+pages = 5
+
+[sources.wwr]
+enabled = true
+url = "https://weworkremotely.com/categories/remote-programming-jobs.rss"

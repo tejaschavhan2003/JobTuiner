@@ -1,0 +1,2 @@
+[console_scripts]
+jt = jobtuiner.cli:main

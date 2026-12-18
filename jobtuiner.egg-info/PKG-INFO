@@ -1,0 +1,15 @@
+Metadata-Version: 2.4
+Name: jobtuiner
+Version: 0.2.0
+Summary: Local, CLI-first job application pipeline: fetch public job APIs, filter, score, tailor, track.
+Requires-Python: >=3.12
+Requires-Dist: requests>=2.31
+Requires-Dist: beautifulsoup4>=4.12
+Requires-Dist: PyYAML>=6.0
+Requires-Dist: numpy>=1.26
+Requires-Dist: scikit-learn>=1.4
+Requires-Dist: model2vec>=0.13
+Requires-Dist: rendercv[full]>=2.8
+Requires-Dist: pypdf>=4.0
+Requires-Dist: questionary>=2.0
+Requires-Dist: tomli-w>=1.0

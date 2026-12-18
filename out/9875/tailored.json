@@ -1,0 +1,141 @@
+{
+  "job_id": 9875,
+  "job_title": "Software Engineer II",
+  "company": "G-P",
+  "family": "swe",
+  "headline": "Software Engineer - Full Stack",
+  "generated_at": "2026-12-18T12:01:23+05:30",
+  "llm": {
+    "used": true,
+    "model": "qwen2.5vl:7b",
+    "rewrites_applied": 3,
+    "rewrites_rejected": [
+      {
+        "id": "miraki-opc-connectx",
+        "reason": "new_keyword:licensing"
+      }
+    ],
+    "summary_source": "llm"
+  },
+  "summary": {
+    "text": "Full Stack Software Engineer with expertise in CI/CD, AWS, Docker, and React/Node.js, managing Jenkins pipelines for 12+ applications and deploying S-Health PACS in Docker Swarm.",
+    "original": "Software engineer working mainly on infrastructure. I own the Jenkins CI/CD pipelines behind 12+ production applications at Miraki Labs and help run the self-hosted Docker Swarm estate they deploy onto, including the backup and recovery layer under a medical imaging platform used by 10+ hospitals. Roughly 70% infrastructure, 30% application code.",
+    "source": "llm"
+  },
+  "skills": [
+    {
+      "label": "CI/CD",
+      "details": "Jenkins, Declarative pipelines, Ansible, Git, secret-file credentials, database migration stages, post-deploy health gates, image promotion"
+    },
+    {
+      "label": "Cloud & Storage",
+      "details": "AWS (EC2, S3, RDS), self-hosted VPS, MinIO"
+    },
+    {
+      "label": "Languages",
+      "details": "TypeScript, JavaScript, Python, Go, SQL, Bash"
+    },
+    {
+      "label": "Frameworks",
+      "details": "Next.js (App Router), React, Node.js / Express, FastAPI, Wails, Tailwind CSS"
+    }
+  ],
+  "experience": [
+    {
+      "company": "Miraki Labs",
+      "position": "Software Engineer — DevOps",
+      "location": "Navi Mumbai, India",
+      "start_date": "2026-04",
+      "end_date": "present",
+      "bullets": [
+        {
+          "id": "miraki-cicd",
+          "text": "Managed CI/CD for 12+ product repos: wrote Jenkins pipelines for Next.js, FastAPI, Express, and Go services in Docker behind Nginx and Caddy, with secret-file credential injection, Prisma migration stages, and granular health checks.",
+          "original_text": "Own CI/CD across 12+ product repositories: wrote and maintain the Jenkins pipelines that build and deploy Next.js, FastAPI, Express and Go services into Docker behind Nginx and Caddy on a shared internal network, with no host ports published. Added secret-file credential injection, Prisma migration stages, and granular post-deploy health checks (application, database reachability, proxy path) so a broken release fails the build instead of the site.",
+          "rewritten": true,
+          "source": "bullet_bank",
+          "score": 0.7156
+        },
+        {
+          "id": "miraki-opc-connectx",
+          "text": "Contributed to OPC Connect X, a Windows desktop app built with Wails (Go backend, Next.js frontend, C# sidecar for OPC DA interop): license tiering, background polling service, structured logging, installer and auto-update, and the OPC UA/DA test suite.",
+          "original_text": "Contributed to OPC Connect X, a Windows desktop app built with Wails (Go backend, Next.js frontend, C# sidecar for OPC DA interop): license tiering, background polling service, structured logging, installer and auto-update, and the OPC UA/DA test suite.",
+          "rewritten": false,
+          "source": "bullet_bank",
+          "score": 0.6374
+        },
+        {
+          "id": "miraki-pacs-deploy",
+          "text": "Deployed and maintained S-Health PACS: Orthanc DICOM server and OHIF viewer in Docker Swarm, driven by Ansible roles in Jenkins, with Caddy config validated in a throwaway container.",
+          "original_text": "Deploy and maintain S-Health PACS, a medical imaging platform live at 10+ hospitals: Orthanc DICOM server and OHIF viewer behind Caddy, automated as a four-service Docker Swarm stack driven by Ansible roles from a Jenkins build-push-deploy pipeline, with the Caddy config validated in a throwaway container before it reaches a live host.",
+          "rewritten": true,
+          "source": "bullet_bank",
+          "score": 0.3594
+        }
+      ]
+    },
+    {
+      "company": "Peakamp",
+      "position": "Full Stack Developer",
+      "location": "Remote",
+      "start_date": "2025-10",
+      "end_date": "2025-12",
+      "bullets": [
+        {
+          "id": "peakamp-aws",
+          "text": "Deployed and configured the AWS VPS environment, wiring RDS for structured data and S3 for image hosting; built marketplace interfaces and APIs in Next.js and Node.js.",
+          "original_text": "Deployed and configured the AWS VPS environment, wiring RDS for structured data and S3 for image hosting; built marketplace interfaces and APIs in Next.js and Node.js.",
+          "rewritten": false,
+          "source": "bullet_bank",
+          "score": 0.6948
+        }
+      ]
+    }
+  ],
+  "projects": [],
+  "education": [
+    {
+      "institution": "MGM College of Engineering, Navi Mumbai",
+      "area": "Information Technology",
+      "degree": "B.E.",
+      "start_date": "2020",
+      "end_date": "2024",
+      "highlights": [
+        "CGPA: 7.77"
+      ]
+    },
+    {
+      "institution": "Vidya Bharati Mahavidyalaya, Amravati",
+      "area": "Higher Secondary (12th)",
+      "degree": "HSC",
+      "start_date": "2019",
+      "end_date": "2021",
+      "highlights": [
+        "82%"
+      ]
+    }
+  ],
+  "certifications": [],
+  "matched_keywords": [
+    "api",
+    "aws",
+    "ci/cd",
+    "cloud",
+    "database",
+    "node.js",
+    "python",
+    "react",
+    "software engineer",
+    "typescript"
+  ],
+  "missing_keywords": [
+    "observability"
+  ],
+  "limits_used": {
+    "current_org_bullets": 4,
+    "older_org_bullets": 2,
+    "max_projects": 3,
+    "project_bullets": 2,
+    "min_projects": 1
+  }
+}

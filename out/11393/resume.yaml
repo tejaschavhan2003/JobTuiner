@@ -1,0 +1,61 @@
+cv:
+  name: Tejas Chavhan
+  headline: Software Engineer - Full Stack
+  location: Navi Mumbai, India
+  email: ctejas44@gmail.com
+  phone: +91 70586 00105
+  website: https://github.com/tejaschavhan2003
+  social_networks:
+  - network: GitHub
+    username: tejaschavhan2003
+  sections:
+    summary:
+    - Full Stack Software Engineer with expertise in database management, API development, and CI/CD pipelines,
+      contributing to projects like S-Health PACS and OPC Connect X, and managing infrastructure for 10+
+      hospitals.
+    skills:
+    - label: Databases
+      details: PostgreSQL, TimescaleDB, Prisma, MongoDB, Redis, SQLite
+    - label: CI/CD
+      details: Jenkins, Declarative pipelines, Ansible, Git, secret-file credentials, database migration
+        stages, post-deploy health gates, image promotion
+    - label: Backup & DR
+      details: rustic, PostgreSQL WAL archiving, point-in-time recovery, retention policy, restore testing,
+        MinIO
+    - label: Languages
+      details: TypeScript, JavaScript, Python, Go, SQL, Bash
+    experience:
+    - company: Miraki Labs
+      position: Software Engineer — DevOps
+      location: Navi Mumbai, India
+      start_date: 2026-04
+      highlights:
+      - 'Managed CI/CD for 12+ repositories: wrote Jenkins pipelines for Next.js, FastAPI, Express, and
+        Go services in Docker behind Nginx and Caddy, with secret-file injection, Prisma migration, and
+        health checks.'
+      - 'Contributed to OPC Connect X, a Windows desktop app built with Wails (Go backend, Next.js frontend,
+        C# sidecar for OPC DA interop): license tiering, background polling service, structured logging,
+        installer and auto-update, and the OPC UA/DA test suite.'
+      - 'Built the backup and recovery layer for the estate: rustic repositories on a dedicated 16 TB
+        vault node covering container volumes, database dumps and compose files, restore-tested before
+        use, plus PostgreSQL WAL streaming and point-in-time recovery. Separate repo passwords per source
+        host so one compromised server cannot read another''s backups.'
+      end_date: present
+    - company: Peakamp
+      position: Full Stack Developer
+      location: Remote
+      start_date: 2025-10
+      highlights:
+      - Deployed and configured the AWS VPS environment, wiring RDS for structured data and S3 for image
+        hosting; built marketplace interfaces and APIs in Next.js and Node.js.
+      end_date: 2025-12
+    education:
+    - institution: MGM College of Engineering, Navi Mumbai
+      area: Information Technology
+      degree: B.E.
+      start_date: '2020'
+      highlights:
+      - 'CGPA: 7.77'
+      end_date: '2024'
+design:
+  theme: engineeringresumes
