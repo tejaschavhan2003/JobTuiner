@@ -1,0 +1,132 @@
+{
+  "job_id": 13230,
+  "job_title": "Software Engineer II (ServiceNow Developer)",
+  "company": "Akamai Technologies",
+  "family": "swe",
+  "headline": "Software Engineer - Full Stack",
+  "generated_at": "2026-12-19T10:16:14+05:30",
+  "llm": {
+    "used": false,
+    "model": null,
+    "rewrites_applied": 0,
+    "rewrites_rejected": [],
+    "summary_source": "master",
+    "error": "ollama unreachable: HTTPConnectionPool(host='localhost', port=11434): Max retries exceeded with url: /api/tags (Caused by NewConnectionError('<urllib3.connection.HTTPConnection object at 0x000001B272DE9550>: Failed to establish a new connection: [WinError 10061] No connection could be made because the target machine actively refused it'))"
+  },
+  "summary": {
+    "text": "Software engineer working mainly on infrastructure. I own the Jenkins CI/CD pipelines behind 12+ production applications at Miraki Labs and help run the self-hosted Docker Swarm estate they deploy onto, including the backup and recovery layer under a medical imaging platform used by 10+ hospitals. Roughly 70% infrastructure, 30% application code.",
+    "original": "Software engineer working mainly on infrastructure. I own the Jenkins CI/CD pipelines behind 12+ production applications at Miraki Labs and help run the self-hosted Docker Swarm estate they deploy onto, including the backup and recovery layer under a medical imaging platform used by 10+ hospitals. Roughly 70% infrastructure, 30% application code.",
+    "source": "master"
+  },
+  "skills": [
+    {
+      "label": "Cloud & Storage",
+      "details": "AWS (EC2, S3, RDS), self-hosted VPS, MinIO"
+    },
+    {
+      "label": "Languages",
+      "details": "TypeScript, JavaScript, Python, Go, SQL, Bash"
+    },
+    {
+      "label": "CI/CD",
+      "details": "Jenkins, Declarative pipelines, Ansible, Git, secret-file credentials, database migration stages, post-deploy health gates, image promotion"
+    },
+    {
+      "label": "Containers",
+      "details": "Docker, Docker Compose, multi-stage builds, Docker Swarm, overlay networks, named volumes, private registry"
+    }
+  ],
+  "experience": [
+    {
+      "company": "Miraki Labs",
+      "position": "Software Engineer — DevOps",
+      "location": "Navi Mumbai, India",
+      "start_date": "2026-04",
+      "end_date": "present",
+      "bullets": [
+        {
+          "id": "miraki-cicd",
+          "text": "Own CI/CD across 12+ product repositories: wrote and maintain the Jenkins pipelines that build and deploy Next.js, FastAPI, Express and Go services into Docker behind Nginx and Caddy on a shared internal network, with no host ports published. Added secret-file credential injection, Prisma migration stages, and granular post-deploy health checks (application, database reachability, proxy path) so a broken release fails the build instead of the site.",
+          "original_text": "Own CI/CD across 12+ product repositories: wrote and maintain the Jenkins pipelines that build and deploy Next.js, FastAPI, Express and Go services into Docker behind Nginx and Caddy on a shared internal network, with no host ports published. Added secret-file credential injection, Prisma migration stages, and granular post-deploy health checks (application, database reachability, proxy path) so a broken release fails the build instead of the site.",
+          "rewritten": false,
+          "source": "bullet_bank",
+          "score": 0.7
+        },
+        {
+          "id": "miraki-opc-connectx",
+          "text": "Contributed to OPC Connect X, a Windows desktop app built with Wails (Go backend, Next.js frontend, C# sidecar for OPC DA interop): license tiering, background polling service, structured logging, installer and auto-update, and the OPC UA/DA test suite.",
+          "original_text": "Contributed to OPC Connect X, a Windows desktop app built with Wails (Go backend, Next.js frontend, C# sidecar for OPC DA interop): license tiering, background polling service, structured logging, installer and auto-update, and the OPC UA/DA test suite.",
+          "rewritten": false,
+          "source": "bullet_bank",
+          "score": 0.6909
+        },
+        {
+          "id": "miraki-pacs-deploy",
+          "text": "Deploy and maintain S-Health PACS, a medical imaging platform live at 10+ hospitals: Orthanc DICOM server and OHIF viewer behind Caddy, automated as a four-service Docker Swarm stack driven by Ansible roles from a Jenkins build-push-deploy pipeline, with the Caddy config validated in a throwaway container before it reaches a live host.",
+          "original_text": "Deploy and maintain S-Health PACS, a medical imaging platform live at 10+ hospitals: Orthanc DICOM server and OHIF viewer behind Caddy, automated as a four-service Docker Swarm stack driven by Ansible roles from a Jenkins build-push-deploy pipeline, with the Caddy config validated in a throwaway container before it reaches a live host.",
+          "rewritten": false,
+          "source": "bullet_bank",
+          "score": 0.5068
+        }
+      ]
+    },
+    {
+      "company": "Peakamp",
+      "position": "Full Stack Developer",
+      "location": "Remote",
+      "start_date": "2025-10",
+      "end_date": "2025-12",
+      "bullets": [
+        {
+          "id": "peakamp-aws",
+          "text": "Deployed and configured the AWS VPS environment, wiring RDS for structured data and S3 for image hosting; built marketplace interfaces and APIs in Next.js and Node.js.",
+          "original_text": "Deployed and configured the AWS VPS environment, wiring RDS for structured data and S3 for image hosting; built marketplace interfaces and APIs in Next.js and Node.js.",
+          "rewritten": false,
+          "source": "bullet_bank",
+          "score": 0.6863
+        }
+      ]
+    }
+  ],
+  "projects": [],
+  "education": [
+    {
+      "institution": "MGM College of Engineering, Navi Mumbai",
+      "area": "Information Technology",
+      "degree": "B.E.",
+      "start_date": "2020",
+      "end_date": "2024",
+      "highlights": [
+        "CGPA: 7.77"
+      ]
+    },
+    {
+      "institution": "Vidya Bharati Mahavidyalaya, Amravati",
+      "area": "Higher Secondary (12th)",
+      "degree": "HSC",
+      "start_date": "2019",
+      "end_date": "2021",
+      "highlights": [
+        "82%"
+      ]
+    }
+  ],
+  "certifications": [],
+  "matched_keywords": [
+    "api",
+    "automation",
+    "cloud",
+    "javascript",
+    "scripting",
+    "security",
+    "software engineer"
+  ],
+  "missing_keywords": [],
+  "limits_used": {
+    "current_org_bullets": 4,
+    "older_org_bullets": 2,
+    "max_projects": 3,
+    "project_bullets": 2,
+    "min_projects": 1
+  }
+}

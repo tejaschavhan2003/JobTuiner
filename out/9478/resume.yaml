@@ -1,0 +1,63 @@
+cv:
+  name: Tejas Chavhan
+  headline: Software Engineer - Full Stack
+  location: Navi Mumbai, India
+  email: ctejas44@gmail.com
+  phone: +91 70586 00105
+  website: https://github.com/tejaschavhan2003
+  social_networks:
+  - network: GitHub
+    username: tejaschavhan2003
+  sections:
+    summary:
+    - Software engineer working mainly on infrastructure. I own the Jenkins CI/CD pipelines behind 12+
+      production applications at Miraki Labs and help run the self-hosted Docker Swarm estate they deploy
+      onto, including the backup and recovery layer under a medical imaging platform used by 10+ hospitals.
+      Roughly 70% infrastructure, 30% application code.
+    skills:
+    - label: Cloud & Storage
+      details: AWS (EC2, S3, RDS), self-hosted VPS, MinIO
+    - label: Containers
+      details: Docker, Docker Compose, multi-stage builds, Docker Swarm, overlay networks, named volumes,
+        private registry
+    - label: Languages
+      details: TypeScript, JavaScript, Python, Go, SQL, Bash
+    - label: Frameworks
+      details: Next.js (App Router), React, Node.js / Express, FastAPI, Wails, Tailwind CSS
+    experience:
+    - company: Miraki Labs
+      position: Software Engineer — DevOps
+      location: Navi Mumbai, India
+      start_date: 2026-04
+      highlights:
+      - 'Contributed to OPC Connect X, a Windows desktop app built with Wails (Go backend, Next.js frontend,
+        C# sidecar for OPC DA interop): license tiering, background polling service, structured logging,
+        installer and auto-update, and the OPC UA/DA test suite.'
+      - 'Own CI/CD across 12+ product repositories: wrote and maintain the Jenkins pipelines that build
+        and deploy Next.js, FastAPI, Express and Go services into Docker behind Nginx and Caddy on a shared
+        internal network, with no host ports published. Added secret-file credential injection, Prisma
+        migration stages, and granular post-deploy health checks (application, database reachability,
+        proxy path) so a broken release fails the build instead of the site.'
+      - 'Deploy and maintain S-Health PACS, a medical imaging platform live at 10+ hospitals: Orthanc
+        DICOM server and OHIF viewer behind Caddy, automated as a four-service Docker Swarm stack driven
+        by Ansible roles from a Jenkins build-push-deploy pipeline, with the Caddy config validated in
+        a throwaway container before it reaches a live host.'
+      end_date: present
+    - company: Peakamp
+      position: Full Stack Developer
+      location: Remote
+      start_date: 2025-10
+      highlights:
+      - Deployed and configured the AWS VPS environment, wiring RDS for structured data and S3 for image
+        hosting; built marketplace interfaces and APIs in Next.js and Node.js.
+      end_date: 2025-12
+    education:
+    - institution: MGM College of Engineering, Navi Mumbai
+      area: Information Technology
+      degree: B.E.
+      start_date: '2020'
+      highlights:
+      - 'CGPA: 7.77'
+      end_date: '2024'
+design:
+  theme: classic

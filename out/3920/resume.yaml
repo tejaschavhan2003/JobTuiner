@@ -4,7 +4,6 @@ cv:
   location: Navi Mumbai, India
   email: ctejas44@gmail.com
   phone: +91 70586 00105
-  website: https://github.com/tejaschavhan2003
   social_networks:
   - network: GitHub
     username: tejaschavhan2003
@@ -25,6 +24,9 @@ cv:
       details: PostgreSQL, TimescaleDB, Prisma, MongoDB, Redis, SQLite
     - label: Languages
       details: TypeScript, JavaScript, Python, Go, SQL, Bash
+    - label: CI/CD
+      details: Jenkins, Declarative pipelines, Ansible, Git, secret-file credentials, database migration
+        stages, post-deploy health gates, image promotion
     experience:
     - company: Miraki Labs
       position: Software Engineer — DevOps
@@ -51,6 +53,20 @@ cv:
       - Deployed and configured the AWS VPS environment, wiring RDS for structured data and S3 for image
         hosting; built marketplace interfaces and APIs in Next.js and Node.js.
       end_date: 2025-12
+    projects:
+    - name: Blue Anchor
+      highlights:
+      - Implemented end-to-end procurement traceability linking requisition lines to RFQ, quotation, purchase
+        order, GDN and vessel goods receipt, with an append-only audit log on every mutation for class
+        and flag inspections.
+      summary: Multi-tenant maritime fleet and planned-maintenance platform (Next.js 16, TypeScript, Prisma
+        7, PostgreSQL, NextAuth/RBAC, Docker).
+    - name: HELIX (Catalyst)
+      highlights:
+      - Containerised and shipped a manufacturing-intelligence platform (3D digital twin, predictive-maintenance
+        ML, local Ollama assistant), with the pipeline gated on simulator and service health checks.
+      summary: 'Manufacturing-intelligence platform: 3D digital twin, predictive-maintenance ML and local
+        Ollama assistant.'
     education:
     - institution: MGM College of Engineering, Navi Mumbai
       area: Information Technology
@@ -59,5 +75,8 @@ cv:
       highlights:
       - 'CGPA: 7.77'
       end_date: '2024'
+    certifications:
+    - XPMC Malware Analysis
+    - Optimization of Coding - Campus Credentials (2025)
 design:
-  theme: engineeringresumes
+  theme: ink

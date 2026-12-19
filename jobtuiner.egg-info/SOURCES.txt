@@ -8,11 +8,13 @@ jobtuiner/db.py
 jobtuiner/filters.py
 jobtuiner/lexicon.py
 jobtuiner/llm.py
+jobtuiner/loading.py
 jobtuiner/menu.py
 jobtuiner/models.py
 jobtuiner/net.py
 jobtuiner/prompts.py
 jobtuiner/render.py
+jobtuiner/resume_import.py
 jobtuiner/scoring.py
 jobtuiner/settings_ui.py
 jobtuiner/tailor.py
@@ -33,5 +35,7 @@ jobtuiner/sources/remoteok.py
 jobtuiner/sources/remotive.py
 jobtuiner/sources/wwr.py
 tests/test_filters.py
+tests/test_llm.py
+tests/test_resume_import.py
 tests/test_salary.py
 tests/test_tailor.py

@@ -4,7 +4,7 @@
   "company": "Rubrik",
   "family": "swe",
   "headline": "Software Engineer - Full Stack",
-  "generated_at": "2026-12-18T15:12:48+05:30",
+  "generated_at": "2026-12-19T10:46:59+05:30",
   "llm": {
     "used": false,
     "model": null,
@@ -33,6 +33,10 @@
     {
       "label": "Languages",
       "details": "TypeScript, JavaScript, Python, Go, SQL, Bash"
+    },
+    {
+      "label": "CI/CD",
+      "details": "Jenkins, Declarative pipelines, Ansible, Git, secret-file credentials, database migration stages, post-deploy health gates, image promotion"
     }
   ],
   "experience": [
@@ -87,7 +91,36 @@
       ]
     }
   ],
-  "projects": [],
+  "projects": [
+    {
+      "name": "Blue Anchor",
+      "description": "Multi-tenant maritime fleet and planned-maintenance platform (Next.js 16, TypeScript, Prisma 7, PostgreSQL, NextAuth/RBAC, Docker).",
+      "bullets": [
+        {
+          "id": "blueanchor-procurement",
+          "text": "Implemented end-to-end procurement traceability linking requisition lines to RFQ, quotation, purchase order, GDN and vessel goods receipt, with an append-only audit log on every mutation for class and flag inspections.",
+          "original_text": "Implemented end-to-end procurement traceability linking requisition lines to RFQ, quotation, purchase order, GDN and vessel goods receipt, with an append-only audit log on every mutation for class and flag inspections.",
+          "rewritten": false,
+          "source": "bullet_bank",
+          "score": 0.5727
+        }
+      ]
+    },
+    {
+      "name": "HELIX (Catalyst)",
+      "description": "Manufacturing-intelligence platform: 3D digital twin, predictive-maintenance ML and local Ollama assistant.",
+      "bullets": [
+        {
+          "id": "helix-platform",
+          "text": "Containerised and shipped a manufacturing-intelligence platform (3D digital twin, predictive-maintenance ML, local Ollama assistant), with the pipeline gated on simulator and service health checks.",
+          "original_text": "Containerised and shipped a manufacturing-intelligence platform (3D digital twin, predictive-maintenance ML, local Ollama assistant), with the pipeline gated on simulator and service health checks.",
+          "rewritten": false,
+          "source": "bullet_bank",
+          "score": 0.4686
+        }
+      ]
+    }
+  ],
   "education": [
     {
       "institution": "MGM College of Engineering, Navi Mumbai",
@@ -110,7 +143,10 @@
       ]
     }
   ],
-  "certifications": [],
+  "certifications": [
+    "XPMC Malware Analysis",
+    "Optimization of Coding - Campus Credentials (2025)"
+  ],
   "matched_keywords": [
     ".net",
     "backup",

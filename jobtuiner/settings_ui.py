@@ -49,7 +49,7 @@ def run_settings(config_path: str | None = None) -> bool:
             (f"Salary floor          ({cfg.get('filters', {}).get('salary_floor_inr', 0) / 100000:g} LPA)", "salary"),
             (f"Max job age           ({cfg.get('general', {}).get('max_age_days', 45)} days)", "age"),
             (f"Daily target          ({cfg.get('general', {}).get('daily_application_target', 3)} applications/day)", "target"),
-            (f"Local LLM             ({'on - ' + str(cfg.get('llm', {}).get('model')) if llm_on else 'off'})", "llm"),
+            (f"Local LLM             ({_llm_state(cfg)})", "llm"),
             (f"Resume theme          ({cfg.get('resume', {}).get('theme')})", "theme"),
             ("Open config.toml in editor (advanced)", "editor"),
             ("Save & exit", "save"),
@@ -83,7 +83,17 @@ def run_settings(config_path: str | None = None) -> bool:
         elif choice == "theme":
             _edit_theme(cfg)
         elif choice == "editor":
-            subprocess.run(["notepad.exe", str(path)])
+            _open_in_editor(path)
+
+
+def _llm_state(cfg: dict) -> str:
+    llm = cfg.get("llm", {})
+    provider = str(llm.get("provider", "ollama"))
+    if not llm.get("enabled", True):
+        return "off"
+    if provider == "manual":
+        return "manual (prompt/import)"
+    return f"{provider} - {llm.get('model', '')}"
 
 
 def _source_states(cfg: dict) -> str:
@@ -155,28 +165,55 @@ def _edit_int(cfg: dict, section: str, key: str, message: str, default: int) -> 
         pass
 
 
+PROVIDERS = [
+    ("ollama (local, free, private)", "ollama"),
+    ("openai-compatible API (OpenAI / Groq / DeepSeek / OpenRouter / LM Studio)", "openai"),
+    ("anthropic API (Claude)", "anthropic"),
+    ("manual (no AI - use: jt prompt <id> / jt import <id>)", "manual"),
+]
+PROVIDER_DEFAULTS = {
+    "openai": {"base_url": "https://api.openai.com/v1", "model": "gpt-4o-mini"},
+    "anthropic": {"base_url": "https://api.anthropic.com", "model": "claude-3-5-haiku-latest"},
+}
+
+
 def _edit_llm(cfg: dict) -> None:
     llm = cfg.setdefault("llm", {})
-    on = choose(
-        "Use the local LLM for bullet rewording and summaries?",
-        [("Yes", "yes"), ("No (faster, template wording)", "no")],
+    pick = choose(
+        "AI provider",
+        [(label, value) for label, value in PROVIDERS],
         use_search=False,
     )
-    if on is not None:
-        llm["enabled"] = on == "yes"
-    if not llm.get("enabled", True):
+    if pick is None:
         return
-    models = _ollama_models(str(llm.get("host", "http://localhost:11434")))
-    if models:
-        cur = str(llm.get("model", ""))
-        options = [(m + (" (current)" if m == cur else ""), m) for m in models]
-        pick = choose("Ollama model", options, use_search=True)
-        if pick:
-            llm["model"] = pick
-    else:
-        raw = text("Ollama model name", str(llm.get("model", "qwen2.5vl:7b")))
-        if raw:
-            llm["model"] = raw
+    llm["provider"] = pick
+    if pick == "manual":
+        print("manual mode: no AI calls. Use  jt prompt <id>  then  jt import <id>.")
+        return
+    if pick == "ollama":
+        models = _ollama_models(str(llm.get("host", "http://localhost:11434")))
+        if models:
+            cur = str(llm.get("model", ""))
+            opts = [(m + (" (current)" if m == cur else ""), m) for m in models]
+            got = choose("Ollama model", opts, use_search=True)
+            if got:
+                llm["model"] = got
+        else:
+            raw = text("Ollama model name", str(llm.get("model", "qwen2.5vl:7b")))
+            if raw:
+                llm["model"] = raw
+        return
+    # openai-compatible / anthropic
+    d = PROVIDER_DEFAULTS[pick]
+    raw = text(f"Model id for {pick}", str(llm.get("model") or d["model"]))
+    if raw:
+        llm["model"] = raw
+    raw = text("API base URL", str(llm.get("base_url") or d["base_url"]))
+    if raw:
+        llm["base_url"] = raw
+    env = str(llm.get("api_key_env", "JT_LLM_API_KEY"))
+    print(f"API key: set environment variable {env} (never stored in this file), e.g.:")
+    print(f'  setx {env} "sk-..."   then open a NEW terminal')
 
 
 def _ollama_models(host: str) -> list[str]:
@@ -200,6 +237,19 @@ def _edit_theme(cfg: dict) -> None:
 
 def _confirm(message: str) -> bool:
     return choose(message, [("Yes", True), ("No", False)], use_search=False) is True
+
+
+def _open_in_editor(path: Path) -> None:
+    """Open config.toml in the platform's default text editor (Windows/macOS/Linux)."""
+    import os
+    import sys
+
+    if sys.platform == "win32":
+        subprocess.run(["notepad.exe", str(path)])
+    elif sys.platform == "darwin":
+        subprocess.run(["open", "-t", str(path)])
+    else:
+        subprocess.run([os.environ.get("EDITOR", "nano"), str(path)])
 
 
 def _save(cfg: dict, path: Path) -> bool:

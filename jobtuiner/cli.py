@@ -31,9 +31,18 @@ from .net import FetchError, Http
 from .render import build_render_yaml, render_pdf
 from .scoring import Embedder, Matcher, refresh_job_salary, score_job
 from .sources import SOURCE_NAMES, enabled_sources, fetch_source
-from .tailor import build_gap_report, default_limits, tailor_resume, trim_tailored
+from .tailor import (
+    _clean_candidate,
+    build_gap_report,
+    build_manual_prompt,
+    default_limits,
+    tailor_resume,
+    trim_tailored,
+    validate_rewrite,
+    validate_summary,
+)
 from .textutil import format_lpa, now_iso, today_iso, truncate, days_since
-from .llm import OllamaClient
+from .llm import make_llm, parse_json_object
 from .loading import spinner
 
 # ---------------------------------------------------------------------------
@@ -422,6 +431,110 @@ TRIM_STEPS: list[dict] = [
 ]
 
 
+def cmd_prompt(args) -> int:
+    """Manual AI mode: write a ready-to-paste prompt for one job."""
+    cfg = _load(args.config)
+    conn = _open_db(cfg)
+    job = get_job(conn, args.job_id)
+    if not job:
+        _fail(f"no job with id {args.job_id}")
+    if not job.get("eligible"):
+        _fail(f"job {args.job_id} is not eligible ({job.get('reject_reason')}); use a job from 'jt list'")
+    outdir = cfgmod.out_dir(cfg) / str(args.job_id)
+    outdir.mkdir(parents=True, exist_ok=True)
+    with spinner("loading embedding model..."):
+        matcher = Matcher(cfg)
+    score = get_score(conn, args.job_id)
+    with spinner("selecting the best bullets..."):
+        tailored = tailor_resume(job, score, cfg, matcher, llm=None, use_llm=False)
+    prompt = build_manual_prompt(job, tailored, cfg)
+    path = outdir / "llm_prompt.txt"
+    path.write_text(prompt, encoding="utf-8")
+    print(f"prompt written: {path}")
+    print("next steps:")
+    print("  1. open the file, copy everything, paste it into any AI chat (ChatGPT / Claude / ...)")
+    print(f"  2. save the AI's JSON reply to: {outdir / 'llm_reply.txt'}")
+    print(f"  3. run: jt import {args.job_id}")
+    return 0
+
+
+def cmd_import(args) -> int:
+    """Manual AI mode: apply a pasted LLM reply (JSON) and re-render the PDF."""
+    cfg = _load(args.config)
+    conn = _open_db(cfg)
+    job = get_job(conn, args.job_id)
+    if not job:
+        _fail(f"no job with id {args.job_id}")
+    if not job.get("eligible"):
+        _fail(f"job {args.job_id} is not eligible ({job.get('reject_reason')}); use a job from 'jt list'")
+    outdir = cfgmod.out_dir(cfg) / str(args.job_id)
+    outdir.mkdir(parents=True, exist_ok=True)
+    reply_path = Path(args.replies) if args.replies else outdir / "llm_reply.txt"
+    if not reply_path.exists():
+        _fail(f"reply file not found: {reply_path}\npaste the AI's answer there first (run: jt prompt {args.job_id})")
+    content = reply_path.read_text(encoding="utf-8", errors="replace")
+    parsed = parse_json_object(content)
+    rewrites_raw = parsed.get("rewrites") or []
+    rewrites = {
+        str(i.get("id")): str(i.get("text", "")).strip()
+        for i in rewrites_raw
+        if isinstance(i, dict) and i.get("id") and isinstance(i.get("text"), str)
+    }
+    cand_summary = parsed.get("summary") if isinstance(parsed.get("summary"), str) else None
+    if not rewrites and not cand_summary:
+        _fail(
+            "no usable JSON found in the reply - it must contain "
+            '{"rewrites": [{"id": ..., "text": ...}], "summary": "..."}'
+        )
+    with spinner("loading embedding model..."):
+        matcher = Matcher(cfg)
+    score = get_score(conn, args.job_id)
+    with spinner("building tailored resume..."):
+        tailored = tailor_resume(job, score, cfg, matcher, llm=None, use_llm=False)
+    applied = 0
+    rejected = 0
+    for section in ("experience", "projects"):
+        for entry in tailored.get(section, []):
+            for rec in entry.get("bullets", []):
+                cand = rewrites.get(str(rec["id"]))
+                if not cand:
+                    continue
+                good, why = validate_rewrite(rec["original_text"], cand)
+                if good:
+                    rec["text"] = _clean_candidate(cand)
+                    rec["rewritten"] = True
+                    applied += 1
+                else:
+                    rejected += 1
+                    tailored["llm"].setdefault("rewrites_rejected", []).append(
+                        {"id": rec["id"], "reason": why}
+                    )
+    llm_info = tailored["llm"]
+    llm_info["used"] = bool(applied or cand_summary)
+    llm_info["model"] = "manual paste"
+    llm_info["rewrites_applied"] = applied
+    if cand_summary:
+        good, why = validate_summary(matcher.profile_text, matcher.resume_keywords, cand_summary)
+        if good:
+            tailored["summary"]["text"] = _clean_candidate(cand_summary)
+            tailored["summary"]["source"] = "llm"
+            llm_info["summary_source"] = "llm"
+        else:
+            llm_info["summary_rejected_reason"] = why
+            print(f"  summary rejected by validator ({why}) - keeping master summary")
+    print(f"applied {applied} rewrite(s); rejected {rejected}")
+    master = matcher.master
+    max_pages = int(cfg.get("resume", {}).get("max_pages", 1))
+    tailored, pdf, pages = _render_with_limits(tailored, master, cfg, outdir, max_pages)
+    with open(outdir / "tailored.json", "w", encoding="utf-8") as f:
+        json.dump(tailored, f, ensure_ascii=False, indent=2)
+    with open(outdir / "gap_report.md", "w", encoding="utf-8", newline="\n") as f:
+        f.write(build_gap_report(job, score, tailored))
+    print(f"resume:    {pdf} ({pages} page(s))")
+    print(f"provenance: {outdir / 'gap_report.md'}")
+    return 0
+
+
 def _render_with_limits(tailored, master, cfg, outdir: Path, max_pages: int):
     """Render; if pages exceed the limit, deterministically trim and retry.
 
@@ -452,7 +565,7 @@ def _tailor_job(conn, cfg, job_id: int, use_llm: bool, outdir: Path) -> tuple[di
     matcher: Matcher
     with spinner("loading embedding model..."):
         matcher = Matcher(cfg)
-    llm = OllamaClient(cfg) if use_llm and cfg.get("llm", {}).get("enabled", True) else None
+    llm = make_llm(cfg, enabled=use_llm)
     score = get_score(conn, job_id)
     with spinner(f"tailoring ({matcher.embedder.label}, LLM {'on' if llm else 'off'})..."):
         tailored = tailor_resume(job, score, cfg, matcher, llm=llm, use_llm=llm is not None)
@@ -718,9 +831,12 @@ def cmd_doctor(args) -> int:
         check("rendercv import", True)
     except Exception as exc:
         check("rendercv import", False, str(exc))
-    llm = OllamaClient(cfg)
-    good, detail = llm.available()
-    check("ollama", good, detail)
+    llm = make_llm(cfg)
+    if llm is None:
+        check("llm provider", True, "manual mode (use: jt prompt <id> / jt import <id>)")
+    else:
+        good, detail = llm.available()
+        check(f"llm ({llm.provider})", good, detail)
     try:
         import tempfile
 
@@ -758,6 +874,81 @@ def cmd_resume(args) -> int:
     print(f"  bullet bank: {len(bullets)} bullets, duplicate ids: {len(dupes) or 'none'}")
     for org in master.get("work", []):
         print(f"    {org.get('name')}: {org.get('position')} ({org.get('startDate')} - {org.get('endDate') or 'present'})")
+    rdir = cfgmod.resume_dir(cfg)
+    if (rdir / "master.draft.json").is_file():
+        print("  NOTE: import drafts found - review them, then run: jt resume apply-draft")
+    return 0
+
+
+def cmd_resume_edit(args) -> int:
+    from .resume_editor import edit_resume
+
+    cfg = _load(args.config)
+    edit_resume(cfg)
+    return 0
+
+
+def cmd_resume_import(args) -> int:
+    from . import resume_import
+    from .llm import LLMError, parse_json_object
+
+    cfg = _load(args.config)
+    try:
+        text = resume_import.extract_text(args.file)
+    except Exception as exc:
+        _fail(str(exc))
+    if len(text) < 200:
+        _fail("extracted text is too short - is this actually a resume?")
+    if args.from_reply:
+        reply_path = Path(args.from_reply)
+        if not reply_path.is_file():
+            _fail(f"reply file not found: {reply_path}")
+        parsed = parse_json_object(reply_path.read_text(encoding="utf-8", errors="replace"))
+        if not isinstance(parsed, dict) or not isinstance(parsed.get("work"), list):
+            _fail("reply JSON missing 'work'/'basics' - check the reply file")
+        master_raw = parsed
+    else:
+        llm = make_llm(cfg)
+        if llm is None:
+            rdir = cfgmod.resume_dir(cfg)
+            prompt_path = rdir / "import_prompt.txt"
+            prompt_path.write_text(resume_import.build_prompt(text), encoding="utf-8")
+            print(f"manual AI mode - prompt written: {prompt_path}")
+            print("  1. copy the file's contents into any AI web chat (ChatGPT / Claude / ...)")
+            print("  2. save the AI's JSON reply to a file, then run:")
+            print(f'     jt resume import "{args.file}" --from-reply "<reply file>"')
+            return 0
+        with spinner(f"structuring resume with {llm.provider} ({llm.model})..."):
+            try:
+                master_raw = resume_import.structure_with_llm(cfg, text)
+            except (LLMError, RuntimeError, ValueError) as exc:
+                _fail(f"resume import failed: {exc}")
+    master = resume_import.normalize_master(master_raw, args.name)
+    bullets = resume_import.bullets_from_master(master, text)
+    flagged = [b for b in bullets if b.get("_flag")]
+    paths = resume_import.write_drafts(cfg, master, bullets, flagged)
+    print(f"master draft:   {paths['master_draft']}")
+    print(f"bullets draft:  {paths['bullets_draft']}  ({len(bullets)} bullets, {len(flagged)} flagged for review)")
+    print(f"report:         {paths['report']}")
+    print(f"candidate: {master['basics'].get('name', '?')} - {len(master.get('work', []))} work entries, {len(master.get('skills', []))} skill groups")
+    print("REVIEW the drafts (they become your resume!), then run: jt resume apply-draft")
+    return 0
+
+
+def cmd_resume_apply(args) -> int:
+    from . import resume_import
+
+    cfg = _load(args.config)
+    with spinner("applying resume draft..."):
+        try:
+            report = resume_import.apply_drafts(cfg)
+        except (FileNotFoundError, ValueError) as exc:
+            _fail(str(exc))
+    print(f"master resume replaced: {report['name']}")
+    print(f"  work entries: {report['work']}, bullets in bank: {report['bullets']}")
+    if report["backups"]:
+        print(f"  backups: {', '.join(report['backups'])}")
+    print("next: jt resume (inspect) and jt doctor (verify everything loads)")
     return 0
 
 
@@ -808,6 +999,15 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--no-llm", action="store_true")
     sp.set_defaults(func=cmd_packet)
 
+    sp = sub.add_parser("prompt", help="manual AI mode: write a ready-to-paste prompt for one job")
+    sp.add_argument("job_id", type=int)
+    sp.set_defaults(func=cmd_prompt)
+
+    sp = sub.add_parser("import", help="manual AI mode: apply a pasted AI reply (JSON) and re-render")
+    sp.add_argument("job_id", type=int)
+    sp.add_argument("--replies", default=None, help="path to the pasted reply (default out/<id>/llm_reply.txt)")
+    sp.set_defaults(func=cmd_import)
+
     sp = sub.add_parser("apply", help="record application status for a job")
     sp.add_argument("job_id", type=int)
     sp.add_argument("--status", required=True, choices=APPLICATION_STATUSES)
@@ -837,8 +1037,21 @@ def build_parser() -> argparse.ArgumentParser:
     sp = sub.add_parser("menu", help="interactive terminal menu (default when run with no arguments)")
     sp.set_defaults(func=lambda args: __import__("jobtuiner.menu", fromlist=["run_menu"]).run_menu() or 0)
 
-    sp = sub.add_parser("resume", help="inspect master resume + bullet bank")
+    sp = sub.add_parser("resume", help="inspect master resume + bullet bank; 'resume import' loads a new CV")
+    rsub = sp.add_subparsers(dest="resume_cmd")
     sp.set_defaults(func=cmd_resume)
+
+    rsp = rsub.add_parser("import", help="import a resume file (PDF/DOCX/TXT/MD) into review drafts")
+    rsp.add_argument("file", help="path to the resume file")
+    rsp.add_argument("--from-reply", default=None, dest="from_reply", help="JSON reply from a web chat (manual AI mode)")
+    rsp.add_argument("--name", default=None, help="override the candidate name")
+    rsp.set_defaults(func=cmd_resume_import)
+
+    rsp = rsub.add_parser("edit", help="interactive editor: contact info + bullet bank")
+    rsp.set_defaults(func=cmd_resume_edit)
+
+    rsp = rsub.add_parser("apply-draft", help="replace master.json/bullets.yaml with the reviewed drafts (backs up old)")
+    rsp.set_defaults(func=cmd_resume_apply)
     return p
 
 

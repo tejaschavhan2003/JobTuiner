@@ -1,6 +1,6 @@
 [general]
 timezone = "Asia/Kolkata"
-max_age_days = 10
+max_age_days = 45
 daily_application_target = 3
 user_agent = "JobTuiner/0.2 (personal job search; contact: ctejas44@gmail.com)"
 
@@ -231,6 +231,8 @@ enabled = true
 provider = "ollama"
 host = "http://localhost:11434"
 model = "qwen2.5vl:7b"
+base_url = "https://api.openai.com/v1"
+api_key_env = "JT_LLM_API_KEY"
 timeout_seconds = 300
 temperature = 0.2
 num_ctx = 4096
@@ -238,7 +240,7 @@ max_rewrites = 4
 rewrite_projects = false
 
 [resume]
-theme = "classic"
+theme = "ink"
 max_pages = 1
 max_experience_bullets = 4
 max_project_bullets = 2

@@ -68,11 +68,22 @@ cos_ceil = 0.55
 default_min_score = 0
 
 [llm]
+# AI used for rewording bullets + drafting the summary.
+# provider:
+#   ollama    - local, free, private (needs Ollama running)
+#   openai    - any OpenAI-compatible API: OpenAI, Groq, DeepSeek, OpenRouter, LM Studio...
+#               set base_url accordingly; model = the model id the API expects
+#   anthropic - Claude API
+#   manual    - no AI at all: use `jt prompt <id>` + `jt import <id>` with any web chat
+# The API key is NEVER stored here - set the environment variable named by api_key_env
+# (default JT_LLM_API_KEY), e.g.:  setx JT_LLM_API_KEY "sk-..."
 enabled = true
 provider = "ollama"
 host = "http://localhost:11434"
 # Installed on this machine: qwen2.5vl:7b (text + vision); 3b also available.
 model = "qwen2.5vl:7b"
+base_url = "https://api.openai.com/v1"
+api_key_env = "JT_LLM_API_KEY"
 timeout_seconds = 300
 temperature = 0.2
 num_ctx = 4096
@@ -81,7 +92,7 @@ max_rewrites = 4
 rewrite_projects = false
 
 [resume]
-theme = "engineeringresumes"
+theme = "classic"
 max_pages = 1
 max_experience_bullets = 4
 max_project_bullets = 2

@@ -7,7 +7,7 @@ from typing import Any
 
 from .filters import FAMILY_LABELS
 from .lexicon import extract_keywords
-from .llm import LLMError, OllamaClient, resume_numbers
+from .llm import LLMClient, LLMError, resume_numbers
 from .loading import spinner
 from .scoring import Matcher
 from .textutil import now_iso
@@ -162,7 +162,7 @@ def tailor_resume(
     score: dict[str, Any] | None,
     cfg: dict,
     matcher: Matcher,
-    llm: OllamaClient | None = None,
+    llm: LLMClient | None = None,
     use_llm: bool = True,
     limits: dict[str, int] | None = None,
 ) -> dict[str, Any]:
@@ -424,6 +424,50 @@ def keep_top_n_bullets(entry: dict[str, Any], n: int) -> None:
         return
     bullets = sorted(bullets, key=lambda b: -float(b.get("score", 0.0)))[:n]
     entry["bullets"] = bullets
+
+
+def build_manual_prompt(job: dict[str, Any], tailored: dict[str, Any], cfg: dict) -> str:
+    """A ready-to-paste prompt for manual mode: paste into any AI chat, get JSON back.
+
+    The reply is validated by the same rules as the automated LLM path (no new
+    numbers/skills; invalid lines fall back to the original bullet).
+    """
+    import json as _json
+
+    jd_text = f"{job.get('title', '')}\n{job.get('description') or ''}"
+    matched = _kw_freq_rank(jd_text, tailored.get("matched_keywords", []))
+    max_rewrites = int(cfg.get("llm", {}).get("max_rewrites", 4))
+    bullets = [
+        {"id": b["id"], "text": b["original_text"]}
+        for exp in tailored.get("experience", [])
+        for b in exp.get("bullets", [])
+    ][:max_rewrites]
+    lines = [
+        "You are a resume editor. You may ONLY reword the bullets given below. Rules:",
+        "1. Never add a technology, tool, metric, number, employer, responsibility or claim that is not in the original bullet.",
+        "2. Keep every number exactly the same.",
+        "3. Max ~32 words per bullet, ATS-friendly, strong action verb first.",
+        "4. Use a keyword from KEYWORDS only if the original bullet already demonstrates it.",
+        "5. 'summary': 2 sentences, max 45 words, only facts/skills/numbers that appear in the CURRENT SUMMARY or BULLETS.",
+        "",
+        f"JOB: {job.get('title', '')} @ {job.get('company', '')}",
+        f"TARGET ROLE: {tailored.get('headline', '')}",
+        "",
+        "KEYWORDS (from the job description):",
+        ", ".join(matched[:30]) or "(none)",
+        "",
+        "CURRENT SUMMARY:",
+        tailored.get("summary", {}).get("original", "") or "(none)",
+        "",
+        "BULLETS (rewrite each one; keep the ids exactly):",
+        _json.dumps(bullets, ensure_ascii=True, indent=1),
+        "",
+        "OUTPUT - reply with ONLY this JSON object, no explanations, no markdown fences:",
+        '{"rewrites": [{"id": "<bullet id>", "text": "<reworded bullet>"}], "summary": "<2 sentence summary>"}',
+        "",
+        "Reminder: ids must match exactly, and every text must obey rules 1-4.",
+    ]
+    return "\n".join(lines)
 
 
 def build_gap_report(job: dict[str, Any], score: dict[str, Any] | None, tailored: dict[str, Any]) -> str:

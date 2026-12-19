@@ -15,9 +15,12 @@ from .cli import (
     cmd_doctor,
     cmd_export,
     cmd_fetch,
+    cmd_import,
     cmd_list,
     cmd_packet,
+    cmd_prompt,
     cmd_refilter,
+    cmd_resume_edit,
     cmd_score,
     cmd_show,
     cmd_sources,
@@ -54,6 +57,8 @@ def run_menu() -> int:
                     ("Today - target, follow-ups, top suggestions", "today"),
                     ("Applications & tracker", "apps"),
                     ("Settings", "settings"),
+                    ("Import a new resume (PDF/DOCX)", "import_resume"),
+                    ("Edit my resume (contact info / bullets)", "edit_resume"),
                     ("Sources status", "sources"),
                     ("Health check (doctor)", "doctor"),
                     ("Show effective config", "config"),
@@ -86,6 +91,19 @@ def run_menu() -> int:
                     ) == "yes":
                         cmd_refilter(_ns())
                         cmd_score(_ns(job_id=None, all=True, new=False))
+            elif choice == "import_resume":
+                path = _text("Path to the resume file (.pdf / .docx / .txt / .md)", "")
+                if path:
+                    cmd_resume_import(_ns(file=path.strip('"'), from_reply=None, name=None))
+                    if _choose(
+                        "Apply the draft now? (reviewing first is safer)",
+                        [("Review later (recommended)", "no"), ("Apply now", "yes")],
+                    ) == "yes":
+                        cmd_resume_apply(_ns())
+                _pause()
+            elif choice == "edit_resume":
+                cmd_resume_edit(_ns())
+                _pause()
             elif choice == "sources":
                 cmd_sources(_ns())
                 _pause()
@@ -188,6 +206,8 @@ def job_menu(job_id: int) -> None:
                 ("Show full details", "show"),
                 ("Tailor resume + render PDF", "tailor"),
                 ("Build application packet", "packet"),
+                ("Manual AI: write prompt (any web chat)", "prompt"),
+                ("Manual AI: import pasted reply", "import"),
                 ("Open job URL in browser", "url"),
                 ("Open apply URL in browser", "apply_url"),
                 ("Mark status (prepared/applied/...)", "status"),
@@ -206,6 +226,13 @@ def job_menu(job_id: int) -> None:
                 _pause()
             elif choice == "packet":
                 cmd_packet(_ns(job_id=job_id, no_llm=False))
+                _pause()
+            elif choice == "prompt":
+                cmd_prompt(_ns(job_id=job_id))
+                _pause()
+            elif choice == "import":
+                path = _text("Reply file path (blank = out/<id>/llm_reply.txt)", "") or None
+                cmd_import(_ns(job_id=job_id, replies=path))
                 _pause()
             elif choice == "url":
                 if job.get("url"):

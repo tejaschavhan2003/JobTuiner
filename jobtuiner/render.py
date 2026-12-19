@@ -1,6 +1,7 @@
 """Render the tailored resume to PDF via RenderCV (Typst engine)."""
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 import sys
@@ -13,10 +14,65 @@ from pypdf import PdfReader
 LOCATION_TEXT = "Navi Mumbai, India"
 
 
+_COUNTRY_NAMES = {"IN": "India", "US": "United States", "GB": "United Kingdom", "AE": "UAE", "SG": "Singapore", "AU": "Australia", "CA": "Canada", "DE": "Germany"}
+
+
+def location_text(master: dict) -> str:
+    loc = (master.get("basics") or {}).get("location") or {}
+    city = str(loc.get("city") or "")
+    code = str(loc.get("countryCode") or "").upper()
+    country = _COUNTRY_NAMES.get(code, code)
+    parts = [p for p in (city, country) if p]
+    return ", ".join(parts) or "-"
+
+
+def github_user(url: str) -> str:
+    m = re.search(r"github\.com/([A-Za-z0-9-]+)", url or "", re.IGNORECASE)
+    return m.group(1) if m else ""
+
+
+def linkedin_user(url: str) -> str:
+    m = re.search(r"linkedin\.com/in/([A-Za-z0-9%._-]+)", url or "", re.IGNORECASE)
+    return m.group(1) if m else ""
+
+
+def header_links(master: dict) -> tuple[str, list[dict[str, str]]]:
+    """Derive (website, social_networks) from the master resume without duplicates.
+
+    A GitHub/LinkedIn profile URL is shown as a social entry; only a genuinely
+    different URL (e.g. a portfolio site) is kept as the website link.
+    """
+    basics = master.get("basics", {})
+    website = str(basics.get("url") or "")
+    github = ""
+    linkedin = ""
+    for p in basics.get("profiles") or []:
+        net = str(p.get("network", "")).lower()
+        handle = str(p.get("username") or "")
+        url = str(p.get("url") or "")
+        if net == "github" and not github:
+            github = handle or github_user(url)
+        elif net == "linkedin" and not linkedin:
+            linkedin = handle or linkedin_user(url)
+    if not github and github_user(website):
+        github = github_user(website)
+    if not linkedin and linkedin_user(website):
+        linkedin = linkedin_user(website)
+    socials: list[dict[str, str]] = []
+    if github:
+        socials.append({"network": "GitHub", "username": github})
+    if linkedin:
+        socials.append({"network": "LinkedIn", "username": linkedin})
+    if website and github and github_user(website) == github:
+        website = ""  # already shown as the GitHub social entry
+    elif website and linkedin and linkedin_user(website) == linkedin:
+        website = ""
+    return website, socials
+
+
 def build_render_yaml(tailored: dict[str, Any], master: dict[str, Any], cfg: dict, include_school: bool = False) -> dict:
     basics = master.get("basics", {})
-    github = "tejaschavhan2003"
-    website = basics.get("url") or f"https://github.com/{github}"
+    website, social_networks = header_links(master)
     sections: dict[str, Any] = {
         "summary": [tailored["summary"]["text"]],
         "skills": [{"label": s["label"], "details": s["details"]} for s in tailored.get("skills", [])],
@@ -61,17 +117,19 @@ def build_render_yaml(tailored: dict[str, Any], master: dict[str, Any], cfg: dic
 
     # drop sections that ended up empty so RenderCV does not print orphan headings
     sections = {k: v for k, v in sections.items() if v}
+    cv: dict[str, Any] = {
+        "name": basics.get("name", ""),
+        "headline": tailored.get("headline", ""),
+        "location": location_text(master),
+        "email": basics.get("email", ""),
+        "phone": basics.get("phone", ""),
+    }
+    if website:
+        cv["website"] = website
+    if social_networks:
+        cv["social_networks"] = social_networks
     return {
-        "cv": {
-            "name": basics.get("name", ""),
-            "headline": tailored.get("headline", ""),
-            "location": LOCATION_TEXT,
-            "email": basics.get("email", ""),
-            "phone": basics.get("phone", ""),
-            "website": website,
-            "social_networks": [{"network": "GitHub", "username": github}],
-            "sections": sections,
-        },
+        "cv": {**cv, "sections": sections},
         "design": {"theme": str(cfg.get("resume", {}).get("theme", "engineeringresumes"))},
     }
 
